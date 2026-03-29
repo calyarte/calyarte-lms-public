@@ -1,118 +1,187 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { authClient } from "@/lib/auth-client";
-import { GithubIcon, Loader, Loader2, Send } from "lucide-react";
+import { Loader2, Send, ShieldCheck } from "lucide-react";
+import { IconBrandGithub } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
-import { useTransition, useState } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-export function LoginForm(){
+export function LoginForm() {
+  const router = useRouter();
 
-        const router = useRouter();
-        const [githubPending, startGithubTransition] = useTransition();
-        const [emailPending, startEmailTransition] = useTransition()
-        const [email, setEmail] = useState("");
+  // ── Admin (email + password) ──
+  const [adminEmail, setAdminEmail] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
+  const [adminPending, startAdminTransition] = useTransition();
 
-    async function signInWithGithub(){
-        startGithubTransition(async () => {
-            await authClient.signIn.social({
-            provider: 'github',
-            callbackURL: "/",
-            fetchOptions: {
-                onSuccess: () => {
-                    toast.success('Connexion réussi. Vous serez redirigé à l\'accueil')
-                },
-                onError: (error) => {
-                    toast.error(error.error.message)
-                }
-            }
+  // ── User (OTP) ──
+  const [userEmail, setUserEmail] = useState("");
+  const [otpPending, startOtpTransition] = useTransition();
+  const [githubPending, startGithubTransition] = useTransition();
 
-        })
-        })
-    }
+  function handleAdmin() {
+    startAdminTransition(async () => {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: adminEmail, password: adminPassword }),
+      });
 
-    function signInWithEmail(){
-        startEmailTransition(async () => {
-            await authClient.emailOtp.sendVerificationOtp({
-                email: email,
-                type: "email-verification",
-                fetchOptions: {
-                    onSuccess: () => {
-                        toast.success('Email envoyé');
-                        router.push(`/verify-request?email=${email}`)
-                    },
-                    onError: () => {
-                        toast.error("Erreur d'envoie du mail");
-                    }
-                }
+      if (res.ok) {
+        toast.success("Connexion réussie");
+        router.push("/dashboard");
+      } else {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.message ?? "Email ou mot de passe incorrect");
+      }
+    });
+  }
 
-            })
-        })
-    }
+  function signInWithOtp() {
+    startOtpTransition(async () => {
+      await authClient.emailOtp.sendVerificationOtp({
+        email: userEmail,
+        type: "sign-in",
+        fetchOptions: {
+          onSuccess: () => {
+            toast.success("Code envoyé par email");
+            router.push(`/verify-request?email=${encodeURIComponent(userEmail)}`);
+          },
+          onError: () => {
+            toast.error("Erreur lors de l'envoi du code");
+          },
+        },
+      });
+    });
+  }
 
-    return (
+  function signInWithGithub() {
+    startGithubTransition(async () => {
+      await authClient.signIn.social({
+        provider: "github",
+        callbackURL: "/my-courses",
+        fetchOptions: {
+          onError: (ctx) => {
+            toast.error(ctx.error.message);
+          },
+        },
+      });
+    });
+  }
+
+  return (
+    <Tabs defaultValue="user" className="w-full">
+      <TabsList className="grid w-full grid-cols-2 mb-2">
+        <TabsTrigger value="user">Utilisateur</TabsTrigger>
+        <TabsTrigger value="admin">
+          <ShieldCheck size={14} className="mr-1" />
+          Admin
+        </TabsTrigger>
+      </TabsList>
+
+      {/* ── User tab ── */}
+      <TabsContent value="user">
         <Card>
-                    <CardHeader>
-                        <CardTitle>
-                          Bienvenue !
-                        </CardTitle>
-                          <CardDescription>
-                            Connectez vous avec votre compte email
-                          </CardDescription>
-                    </CardHeader>
+          <CardHeader>
+            <CardTitle>Bienvenue !</CardTitle>
+            <CardDescription>Connectez-vous ou créez votre compte</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <Button
+              onClick={signInWithGithub}
+              disabled={githubPending}
+              variant="outline"
+              className="w-full"
+            >
+              {githubPending ? (
+                <Loader2 size={16} className="animate-spin mr-1" />
+              ) : (
+                <IconBrandGithub size={16} className="mr-1" />
+              )}
+              Continuer avec GitHub
+            </Button>
 
-                    <CardContent className="flex flex-col gap-4">
-                        <Button 
-                        onClick={signInWithGithub} 
-                        disabled= {githubPending}
-                        className="w-full" variant="outline">
+            <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:flex after:items-center after:z-0 after:border-t after:border-border">
+              <span className="relative z-10 bg-card px-2 text-muted-foreground">
+                ou avec email
+              </span>
+            </div>
 
-                            { githubPending ? (
-                                <>
-                                <Loader className="size-4 animate-spin" />
-                                <span>chargement...</span>
-                                </>
-                            ) : (
-                                <>
-                                <GithubIcon className="size-4"  />
-                            Se connecter avec github
-                                </>
-                            ) }
+            <div className="grid gap-2">
+              <Label>Email</Label>
+              <Input
+                type="email"
+                placeholder="vous@exemple.com"
+                value={userEmail}
+                onChange={(e) => setUserEmail(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && signInWithOtp()}
+              />
+              <Button onClick={signInWithOtp} disabled={otpPending || !userEmail}>
+                {otpPending ? (
+                  <Loader2 size={16} className="animate-spin mr-1" />
+                ) : (
+                  <Send size={16} className="mr-1" />
+                )}
+                Recevoir un code par email
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </TabsContent>
 
-                            
-                        </Button>
-                        <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:flex after:items-center after:z-0 after:border-t after:border-border">
-                            <span className="relative z-10 bg-card px-2 text-muted-foreground">ou continuer avec</span>
-                        </div>
-
-                        <div className="grid gap-3">
-                            <div className="grid gap-2">
-                                <Label htmlFor="Email" >Email</Label>
-                                <Input value={email} 
-                                onChange={(e) => setEmail(e.target.value)}
-                                type="email" placeholder="dev.calyart@gmail.com"></Input>
-                                <Button onClick={signInWithEmail} 
-                                disabled={emailPending}>
-                                    { emailPending ? (
-                                <>
-                                <Loader2 className="size-4 animate-spin" />
-                                <span>chargement...</span>
-                                </>
-                            ) : (
-                                <>
-                                <Send className="size-4" />
-                                Continuer avec email
-                                </>
-                            ) }
-                                </Button>
-                            </div>
-
-                        </div>
-                    </CardContent>
-                </Card>
-    )
+      {/* ── Admin tab ── */}
+      <TabsContent value="admin">
+        <Card>
+          <CardHeader>
+            <CardTitle>Espace administrateur</CardTitle>
+            <CardDescription>Accès réservé aux administrateurs</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="grid gap-2">
+              <Label>Email</Label>
+              <Input
+                type="email"
+                placeholder="admin@exemple.com"
+                value={adminEmail}
+                onChange={(e) => setAdminEmail(e.target.value)}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label>Mot de passe</Label>
+              <Input
+                type="password"
+                placeholder="••••••••"
+                value={adminPassword}
+                onChange={(e) => setAdminPassword(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleAdmin()}
+              />
+            </div>
+            <Button
+              onClick={handleAdmin}
+              disabled={adminPending || !adminEmail || !adminPassword}
+            >
+              {adminPending ? (
+                <Loader2 size={16} className="animate-spin mr-1" />
+              ) : (
+                <ShieldCheck size={16} className="mr-1" />
+              )}
+              Se connecter
+            </Button>
+          </CardContent>
+        </Card>
+      </TabsContent>
+    </Tabs>
+  );
 }

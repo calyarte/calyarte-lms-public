@@ -1,0 +1,12 @@
+.git
+.github
+.next
+node_modules
+npm-debug.log
+.env
+.env.prod
+.env.local
+.env.*.local
+docker-compose*.yml
+*.md
+.gitignore

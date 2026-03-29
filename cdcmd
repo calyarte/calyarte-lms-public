@@ -1,0 +1,62 @@
+Le but est de construire une application qui permet de gérer les formations, les adhésions et un groupe de personnes donné 
+
+Utilisable par : la JCI, Africa TechUp Tour, particuliers etc.
+
+
+L'application permettra d'abord à un utilisateur de se connecter. Une fois connecté celui ci pourra ajouter des cours. Pour les cours on en a deux types. Soit l'utilisateur renseigne tout ce qu'il faut sur le cours et le cours est disponible sur la plateforme. Ensuite ceux qui viendront suivre les cours pourront les suivre directement sur la plateforme. Aussi il peut décider d'ouvrir un cours en fonction de la disponibilité. Chaque cours a un code et parfois il faut avoir le code pour accéder au cours.
+L'utilisateur peut également décider que plutôt ce cours est sur une autre plateforme mais il faudra faire le suivi pour voir la progression de chacun dans tous les cas. Pour cela il mets le nom du cours ou l'url si non il peut mettre le nom simplement ajouter une image s'il veut et dire si le cours est disponible ou non. Avoir aussi le champ pour les informations supplémentaires du cours. 
+
+D'autres utilisateurs peuvent maintenant s'inscrire aux cours et suivre ses cours. Pour chaque formation on a le taux de progression de chacun. Un système un peu comme sur openclassroom.
+
+
+En gros l'admin : 
+- crée une formation
+- Peux gérer tout le CRUD par rapport
+- Peux suivre les inscriptions à la formation
+- Peux suivre les évolutions de chacun
+- Peux assigner des personnes à une donné
+
+
+Un utilisateur :
+
+- Peux s'inscrire
+- Adhérer à une formation
+- Suivre la formation chapitre par chapitre
+- Obtenir un certificat de fin de formation
+- Lire les ressources de la formation (documents, images et autres)
+
+Sur la page d'accueil on peut voir les formations ouvertes disponible et on a une page de détails public pour chaque formation
+
+NB: On fait le plus simple possible.
+
+
+
+EXERCICE LE PLUS IMPORTANT A FAIRE : CELUI CI VIENT APRES le MVP de l'application et c'est vraiment LE PLUS IMPORTANT : LE DÉPLOIEMENT.
+
+En faite l'exercice réel est celui ci : 
+
+Projet : Déploiement d'Application CI / CD 
+
+Objectif du projet
+L'objectif de ce projet est de mettre en application l'ensemble des compétences acquises durant votre formation. Vous devrez prendre en charge le déploiement complet et automatisé d'une application de votre choix, de la gestion du code source jusqu'à sa mise en production.
+Ce projet évaluera votre capacité à construire une architecture fonctionnelle, à automatiser les processus de déploiement et, surtout, à documenter et expliquer clairement vos choix techniques.
+La priorité absolue est d'avoir une application fonctionnelle et accessible en ligne. Évitez le sur-engineering ("over-engineering"). Une solution simple, robuste et bien expliquée sera toujours mieux valorisée qu'une architecture complexe mais non fonctionnelle.
+
+
+Exigences Minimales (Critères de validation)
+Pour valider le projet, votre solution doit impérativement inclure les quatre points suivants :
+Conteneurisation : L'application et ses dépendances doivent être conteneurisées.
+Outil suggéré : Docker, mais tout autre outil de conteneurisation est accepté.
+Versioning du code : L'ensemble de votre code (application, scripts, fichiers de configuration) doit être versionné.
+Outils suggérés : Git avec une plateforme comme GitLab.
+Intégration et Déploiement Continus (CI/CD) : Vous devez mettre en place un pipeline automatisé qui build, teste (si applicable) et déploie votre application à chaque modification du code source.
+Outils suggérés : GitLab CI, ou les solutions CI/CD natives des plateformes cloud.
+Documentation (DAT) : Vous devez produire un Document d'Architecture Technique (DAT) clair et concis. Ce document est aussi important que le déploiement lui-même. Il doit contenir :
+Une description générale du projet et de l'application.
+Des schémas d'architecture détaillant les différents composants (serveurs, conteneurs, bases de données, services externes, etc.) et les flux de communication entre eux.
+Une explication claire de votre pipeline CI/CD.
+Les choix techniques que vous avez faits et leurs justifications.
+Les informations pour accéder à l'application (URL, identifiants si besoin, etc.).
+
+
+Donc je ne veux rien de complexe comme application et que je peux déployer rapidement de la meilleure manière possible. Il faut que cela soit fait et terminé aujourd'hui.

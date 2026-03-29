@@ -17,13 +17,26 @@ export const auth = betterAuth({
       clientSecret: env.AUTH_GITHUB_SECRET,
     },
   },
+  emailAndPassword: {
+    enabled: true,
+    requireEmailVerification: false,
+  },
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        defaultValue: "user",
+        input: false,
+      },
+    },
+  },
   plugins: [
     emailOTP({
       async sendVerificationOTP({ email, otp, type }) {
         if (type === "sign-in") {
           // Send the OTP for sign in
         } else if (type === "email-verification") {
-          const { data, error } = await resend.emails.send({
+          await resend.emails.send({
             from: "Calyarte LMS <onboarding@resend.dev>",
             to: [email],
             subject: "Calyarte LMS - Verifier votre email",

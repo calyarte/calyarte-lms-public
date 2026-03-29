@@ -36,8 +36,8 @@ export default function VerifyRequest() {
         otp: otp,
         fetchOptions: {
           onSuccess: () => {
-            toast.success("Email vérifié.");
-            router.push(`/`);
+            toast.success("Email vérifié. Bienvenue !");
+            router.push(`/my-courses`);
           },
           onError: () => {
             toast.error("Erreur de vérification du mail/OTP.");

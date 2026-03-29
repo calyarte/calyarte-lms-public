@@ -39,3 +39,5 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 Shadcn components : 
 
 pnpm dlx shadcn@latest add card alert-dialog avatar badge breadcrumb chart collapsible dialog drawer dropdown-menu form input input-otp label progress select separator sheet sidebar skeleton sonner table tabs textarea toggle-group toggle tooltip
+
+pnpm dlx prisma db push

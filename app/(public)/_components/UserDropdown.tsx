@@ -30,6 +30,7 @@ import Link from "next/link"
 import { authClient } from "@/lib/auth-client"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
+import { useSignOut } from "@/hooks/use-signout"
 
 interface iAppsProps{
     name: string;
@@ -39,20 +40,7 @@ interface iAppsProps{
 
 export default function UserDropdown({name, email, image}: iAppsProps ) {
 
-    const router = useRouter();
-      async function signOut() {
-       await authClient.signOut({
-         fetchOptions:{
-           onSuccess: () => {
-             router.push("/");
-             toast.success("Signed out successfully")
-           },
-           onError: () => {
-             toast.error("Failed to sign out")
-           },
-         }
-       })
-     }
+    const handleSignOut = useSignOut()
     
   return (
     <DropdownMenu>
@@ -81,26 +69,26 @@ export default function UserDropdown({name, email, image}: iAppsProps ) {
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
-            <Link href="/" >
-            <Home size={16} className="opacity-60" aria-hidden="true" />
-            <span>Home</span>
+            <Link href="/">
+              <Home size={16} className="opacity-60" aria-hidden="true" />
+              <span>Accueil</span>
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link href="/courses" >
-            <BookOpen size={16} className="opacity-60" aria-hidden="true" />
-            <span>Courses</span>
+            <Link href="/courses">
+              <BookOpen size={16} className="opacity-60" aria-hidden="true" />
+              <span>Formations</span>
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link href="/dashboard" >
-            <LayoutDashboardIcon size={16} className="opacity-60" aria-hidden="true" />
-            <span>Dashboard</span>
+            <Link href="/my-courses">
+              <Layers2Icon size={16} className="opacity-60" aria-hidden="true" />
+              <span>Mes formations</span>
             </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={signOut} >
+        <DropdownMenuItem onClick={handleSignOut} >
           <LogOutIcon size={16} className="opacity-60" aria-hidden="true" />
           <span>Logout</span>
         </DropdownMenuItem>
